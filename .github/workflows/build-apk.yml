@@ -16,6 +16,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Update packages uploaded through the GitHub website are applied here:
+      # a folder "mOS-update" and/or files "mOS-update*.zip" in the repository root.
+      - name: Apply uploaded mOS updates
+        run: |
+          if [ -d mOS-update ]; then cp -r mOS-update/. . ; fi
+          for z in $(ls mOS-update*.zip 2>/dev/null | sort -V); do
+            rm -rf /tmp/upd && unzip -o -q "$z" -d /tmp/upd && cp -r /tmp/upd/mOS-update/. . ; echo "applied $z"
+          done
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
